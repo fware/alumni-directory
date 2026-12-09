@@ -13,6 +13,7 @@ type Business = {
   phone: string | null;
   email: string | null;
   website_url: string | null;
+  info_url: string | null;
   logo_url: string | null;
   user_id: string;
 };
@@ -30,6 +31,15 @@ function alumniLine(profile: Profile | undefined) {
   return [profile.major, profile.grad_year && `Class of ${profile.grad_year}`]
     .filter(Boolean)
     .join(" · ");
+}
+
+// "https://www.youtube.com/watch?v=..." -> "youtube.com"
+function siteName(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
 }
 
 // "Ware Intelligence" -> "WI"; shown when a listing has no thumbnail
@@ -162,6 +172,14 @@ export default function Home() {
                   {business.website_url && (
                     <p>
                       🌐 <a href={business.website_url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Website</a>
+                    </p>
+                  )}
+                  {business.info_url && (
+                    <p>
+                      🔗 <a href={business.info_url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Learn more</a>
+                      {siteName(business.info_url) && (
+                        <span className="text-gray-500"> ({siteName(business.info_url)})</span>
+                      )}
                     </p>
                   )}
                 </div>
