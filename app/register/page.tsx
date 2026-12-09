@@ -21,6 +21,7 @@ type Business = {
   phone: string | null;
   email: string | null;
   website_url: string | null;
+  info_url: string | null;
   logo_url: string | null;
   is_approved: boolean;
 };
@@ -32,6 +33,7 @@ export default function RegisterBusiness() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
+  const [infoUrl, setInfoUrl] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [existingLogoUrl, setExistingLogoUrl] = useState<string | null>(null);
@@ -55,6 +57,7 @@ export default function RegisterBusiness() {
     setPhone(business?.phone ?? "");
     setEmail(business?.email ?? "");
     setWebsite(business?.website_url ?? "");
+    setInfoUrl(business?.info_url ?? "");
     setExistingLogoUrl(business?.logo_url ?? null);
     setLogoFile(null);
     setLogoPreview(null);
@@ -146,6 +149,14 @@ export default function RegisterBusiness() {
       return;
     }
 
+    // The database accepts only ordinary web links here
+    const trimmedInfoUrl = infoUrl.trim();
+    if (trimmedInfoUrl && !/^https?:\/\//i.test(trimmedInfoUrl)) {
+      setMessage("Error: Information Link must start with http:// or https://");
+      setLoading(false);
+      return;
+    }
+
     // Save the alum's info (shared by all of their cards)
     const { error: profileError } = await supabase.from("profiles").upsert({
       user_id: userId,
@@ -184,6 +195,7 @@ export default function RegisterBusiness() {
       phone: phone,
       email: email,
       website_url: website,
+      info_url: trimmedInfoUrl || null,
       logo_url: logoUrl,
     };
 
@@ -264,6 +276,12 @@ export default function RegisterBusiness() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <p className="sm:col-span-2 text-sm text-gray-600 bg-blue-50 border border-blue-100 rounded-lg p-3">
+              Contact details are optional. If you&apos;d rather not share a phone number or
+              email address, leave them blank and use the Website URL and Information Link
+              instead.
+            </p>
+
             <div className="sm:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Business Name *
@@ -372,6 +390,28 @@ export default function RegisterBusiness() {
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
               />
+              <p className="text-xs text-gray-500 mt-1">
+                Work for a company? You can list your employer&apos;s website here.
+              </p>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label htmlFor="info-url" className="block text-sm font-medium text-gray-700 mb-1">
+                Information Link
+              </label>
+              <input
+                id="info-url"
+                type="url"
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 text-gray-900"
+                value={infoUrl}
+                onChange={(e) => setInfoUrl(e.target.value)}
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Optional. A public link that shows what your business offers or what you do
+                at your company, such as a YouTube video, social media post, article, or
+                presentation.
+              </p>
             </div>
           </div>
 
